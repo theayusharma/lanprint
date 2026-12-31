@@ -1,0 +1,13 @@
+{
+  "name": "ipp-print-client",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "discover": "bun run client/ipp-print.ts discover",
+    "status": "bun run client/ipp-print.ts status",
+    "print": "bun run client/ipp-print.ts print",
+    "jobs": "bun run client/ipp-print.ts jobs",
+    "test": "bun test"
+  }
+}
