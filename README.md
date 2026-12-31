@@ -4,6 +4,8 @@ Share a USB printer (including the Canon MF3010) from a Linux host over your loc
 
 ## What is included
 
+- `scripts/setup-mf3010-arch.py` - Reproducible end-to-end Canon MF3010 setup on Arch Linux (packages, `lib32-libxml2-legacy` / `libxml2-legacy`, CUPS queue, LAN sharing, `doctor.py` check, optional `--test-print`).
+- `scripts/bootstrap.sh` - Single entrypoint that detects Android Termux, Arch Linux (`--mf3010`), or another Linux host.
 - `scripts/share-linux.py` and `scripts/install-host.sh` - Safely configures CUPS + Avahi LAN sharing (`@LOCAL` only, keeping `/admin` localhost-only), backs up `/etc/cups/cupsd.conf`, validates with `cupsd -t`, enables services, shares the printer, and adds private-LAN firewall rules (`ufw` / `firewalld`).
 - `scripts/doctor.py` - Read-only diagnostic script for USB detection, CUPS/Avahi services, Canon MF3010 driver shared library checks (`libxml2.so.2`), listening ports, and mDNS advertisement.
 - `client/ipp_print.py` - Zero-dependency Python 3 RFC 8011 IPP client (`discover`, `status`, `print`, `jobs`). Works on Android Termux, Linux, macOS, and Windows without root or CUPS.
@@ -11,7 +13,25 @@ Share a USB printer (including the Canon MF3010) from a Linux host over your loc
 - `scripts/termux-setup.sh` - No-root setup helper for Android Termux that installs `lanprint` into `$PREFIX/bin/lanprint`.
 - `tests/ipp.test.ts` - Unit and end-to-end tests against a mock IPP server for both the Bun and Python clients (`bun test`).
 
-## 1. Host setup (Linux connected to the USB printer)
+## 1. Reproducible setup
+
+Use the single bootstrap entrypoint on any device:
+
+```bash
+sudo ./scripts/bootstrap.sh --mf3010 --test-print
+```
+
+- On **Arch Linux** with `--mf3010`, it runs `scripts/setup-mf3010-arch.py` to install missing packages, fix `libxml2.so.2` (`lib32-libxml2-legacy` for legacy `cndrvcups-lb-bin` or `libxml2-legacy` for 64-bit `cnrdrvcups-lb-bin`), create/enable the `Canon_MF3010` queue, enable LAN sharing, run `scripts/doctor.py`, and optionally print a test page.
+- On **any other Linux host**, it runs `scripts/install-host.sh` to share an existing CUPS printer on your Wi-Fi.
+- On **Android Termux**, it runs `scripts/termux-setup.sh` without root.
+
+Preview changes safely with `--dry-run` (no root required):
+
+```bash
+python3 scripts/setup-mf3010-arch.py --dry-run
+```
+
+## 2. Host setup (Linux connected to the USB printer)
 
 Diagnose your printer and driver first:
 
@@ -47,7 +67,7 @@ If the Canon MF3010 accepts jobs in CUPS and completes with `total 0` and no phy
 - Newer 64-bit native driver `cnrdrvcups-lb-bin` (`6.x`) uses 64-bit `libxml2-legacy` from Arch `extra` (and `libjpeg6-turbo` from the AUR) without 32-bit libraries.
 - Ensure `cups.service` and `cups.socket` are enabled (`sudo systemctl enable --now cups.service cups.socket`).
 
-## 2. Printing from other devices on the same Wi-Fi
+## 3. Printing from other devices on the same Wi-Fi
 
 Once the host is sharing the printer:
 
@@ -56,7 +76,7 @@ Once the host is sharing the printer:
 - **Windows 10/11**: Settings -> Bluetooth & devices -> Printers & scanners -> Add device, or add manually via `http://<host-ip>:631/printers/Canon_MF3010` with Microsoft IPP Class Driver.
 - **Linux**: Auto-discovered via Avahi, or add `ipp://<host-ip>:631/printers/Canon_MF3010`.
 
-## 3. Printing from Android Termux (no root)
+## 4. Printing from Android Termux (no root)
 
 ```bash
 ./scripts/termux-setup.sh --url ipp://<host-ip>:631/printers/Canon_MF3010
@@ -78,7 +98,7 @@ Not reliably without root and a Linux `glibc` container:
 
 To keep printing available from Termux and every device on Wi-Fi without keeping your laptop on, attach the MF3010 to any low-power Linux host (for example a 64-bit Raspberry Pi running CUPS + `cnrdrvcups-lb` and `scripts/install-host.sh`).
 
-## 4. Using the Bun client
+## 5. Using the Bun client
 
 ```bash
 bun test

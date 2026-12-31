@@ -1,5 +1,5 @@
 {
-  "name": "ipp-print-client",
+  "name": "lanprint",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -8,6 +8,8 @@
     "status": "bun run client/ipp-print.ts status",
     "print": "bun run client/ipp-print.ts print",
     "jobs": "bun run client/ipp-print.ts jobs",
-    "test": "bun test"
+    "test": "bun test",
+    "doctor": "python3 scripts/doctor.py",
+    "check": "bun test && python3 -m py_compile client/ipp_print.py scripts/share-linux.py scripts/doctor.py scripts/setup-mf3010-arch.py && bash -n scripts/install-host.sh scripts/termux-setup.sh scripts/bootstrap.sh"
   }
 }

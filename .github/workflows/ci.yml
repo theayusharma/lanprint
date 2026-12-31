@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: bun test
+      - run: python3 -m py_compile client/ipp_print.py scripts/share-linux.py scripts/doctor.py scripts/setup-mf3010-arch.py
+      - run: bash -n scripts/install-host.sh scripts/termux-setup.sh scripts/bootstrap.sh
+      - run: ./scripts/bootstrap.sh --help
+      - run: python3 scripts/setup-mf3010-arch.py --dry-run || true
